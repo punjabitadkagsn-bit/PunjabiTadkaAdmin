@@ -66,7 +66,7 @@ body{background:var(--bg)!important}header{background:#fff!important;color:var(-
 textarea{width:100%;box-sizing:border-box;margin-bottom:8px}.pill{border:1px solid var(--line);border-radius:12px;padding:9px 12px;text-decoration:none;color:var(--fg);background:var(--card);margin-top:6px}
 #printarea{display:none}@media print{body>*:not(#printarea){display:none!important}body{background:#fff!important}#printarea{display:block;color:#000;max-width:300px}}
 body.auth header,body.auth #nav{display:none}body.auth main{display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 60px);padding-block:20px}body.auth #langbox{order:9;text-align:center!important;margin-top:16px}body.auth .biglogo{width:150px;height:150px}body.auth h2{text-align:center;border:0;padding:0}body.auth .card{padding:20px}.biglogo,header img{clip-path:circle(48%)}body.auth #view>p button{width:100%}
-#bell{background:transparent;border:0;box-shadow:none;font-size:22px;padding:4px;position:relative;order:2}#dots{order:3}#bell sup{position:absolute;top:-2px;right:-4px;background:#e5484d;color:#fff;border-radius:99px;font-size:10px;padding:1px 6px}header h1{font-size:20px}.sheet{position:fixed;inset:0;z-index:40;background:#0008;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 16px}.box{background:var(--card);border-radius:20px;padding:16px;width:100%;max-width:448px}.box .wide{margin-top:8px}.mini{position:relative;height:200px;overflow:hidden;border-radius:14px;margin:8px 0;background:#e8ece9}.mini img{position:absolute;width:256px;height:256px;max-width:none}.mini span{position:absolute;left:50%;top:100px;transform:translate(-50%,-90%);font-size:30px}.mini small{position:absolute;right:4px;bottom:2px;background:#fffc;color:#333;font-size:10px;padding:0 4px}#lock{z-index:38;background:var(--bg,#fff)}#newver{position:fixed;z-index:29;left:16px;right:16px;bottom:96px;max-width:448px;margin:auto}
+#bell{background:transparent;border:0;box-shadow:none;font-size:22px;padding:4px;position:relative;order:2}#dots{order:3}#bell sup{position:absolute;top:-2px;right:-4px;background:#e5484d;color:#fff;border-radius:99px;font-size:10px;padding:1px 6px}header h1{font-size:20px}.sheet{position:fixed;inset:0;z-index:40;background:#0008;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 16px}.box{background:var(--card);border-radius:20px;padding:16px;width:100%;max-width:448px}.box .wide{margin-top:8px}.mini{position:relative;height:200px;overflow:hidden;border-radius:14px;margin:8px 0;background:#e8ece9}.mini img{position:absolute;width:256px;height:256px;max-width:none}.mini span{position:absolute;left:50%;top:100px;transform:translate(-50%,-90%);font-size:30px}.mini small{position:absolute;right:4px;bottom:2px;background:#fffc;color:#333;font-size:10px;padding:0 4px}.warn{border:2px solid #b3261e;border-radius:12px;padding:10px;margin:8px 0;color:#b3261e}select{width:100%;padding:12px;margin:8px 0;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);font:inherit}#lock{z-index:38;background:var(--bg,#fff)}#newver{position:fixed;z-index:29;left:16px;right:16px;bottom:96px;max-width:448px;margin:auto}
 #ordfail{position:fixed;z-index:31;left:16px;right:16px;bottom:100px;max-width:448px;margin:auto;background:#b3261e;color:#fff;border-radius:14px;padding:16px;text-align:center;font-weight:700}.now{font-size:18px;font-weight:700;color:#2e7d46}.now.off{color:#b3261e}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0 12px}.steps span{font-size:11px;text-align:center;border-top:5px solid var(--line);padding-top:4px;color:var(--mute)}.steps .done{border-color:#57b06d;color:var(--fg);font-weight:700}.live{display:block;width:100%;text-align:left;margin-bottom:8px;border:2px solid #57b06d}
 #cloudmsg{position:fixed;z-index:30;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top,0px));max-width:448px;margin:auto;background:#17211b;color:#fff;border-radius:14px;padding:12px 16px;text-align:center}
 </style>
@@ -111,8 +111,9 @@ let cfg={...DEF,...(window.DATA||{}).cfg,...load("pt_cfg",{})},note="";
 function setCfg(k,v){cfg[k]=v;save("pt_cfg",cfg);render()}
 const fee=()=>cfg.free&&sum()>=cfg.free?0:FEE;
 function dist(a,b){const r=x=>x*Math.PI/180,h=Math.sin(r(b[0]-a[0])/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(r(b[1]-a[1])/2)**2;return 12742*Math.asin(Math.sqrt(h))}
-const HOURS="रोज़ सुबह 10:00 से रात 9:30 बजे तक";
-function inHours(d=new Date()){const[h,m]=d.toLocaleTimeString("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).split(":").map(Number),t=h*60+m;return t>=600&&t<1290}
+const mins=(s,d)=>{const m=/^(\d\d):(\d\d)$/.exec(s||"");return m?+m[1]*60+ +m[2]:d},t12=n=>`${Math.floor(n/60)%12||12}:${String(n%60).padStart(2,"0")} ${n<720?"AM":"PM"}`;
+const HOURS={toString:()=>`⏰ ${t12(mins(cfg.from,600))} – ${t12(mins(cfg.to,1290))}`};
+function inHours(d=new Date()){const[h,m]=d.toLocaleTimeString("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).split(":").map(Number),t=h*60+m;const a=mins(cfg.from,600),b=mins(cfg.to,1290);return a<b?t>=a&&t<b:t>=a||t<b}
 const isOpen=()=>cfg.open&&inHours();
 let coupon="";
 const disc=()=>cfg.code&&coupon.trim().toUpperCase()===cfg.code.toUpperCase()?Math.min(cfg.disc||0,sum()):0;
@@ -436,13 +437,13 @@ if(APP==="c"){const plain=card;card=(o,btn)=>{const html=plain(o,btn);if(btn)ret
   const bar=o.s===4?`<div class="now off">❌ ऑर्डर कैंसल हो गया</div>`:`<div class="now">${WORDS[o.s]}</div><div class="steps">${["भेजा","कन्फर्म","रास्ते में","पहुँचा"].map((t,i)=>`<span class="${i<=o.s?"done":""}">${t}</span>`).join("")}</div>`;
   return html.replace('<div class="card">','<div class="card">'+bar)};
  const home_=homePage;homePage=()=>orders.filter(o=>o.s<3).slice(0,3).map(o=>`<button class="live" onclick="openTab('orders')">🛵 ऑर्डर #${o.id}: <b>${WORDS[o.s]}</b> ›</button>`).join("")+home_()}
-Object.assign(EN,{"Push notification चालू नहीं हो पाया": "Could not turn on push notifications", "लिंक सेव करें": "Save link", "✅ लिंक जुड़ा है": "✅ Link connected", "लिंक https:// से शुरू और .workers.dev पर खत्म होना चाहिए": "The link must start with https:// and end with .workers.dev", "जाँच रहे हैं...": "Checking...", "Server मिला, पर SA secret नहीं डला है": "Server found, but the SA secret is missing", "Server से जुड़ नहीं पाया। लिंक जाँचें": "Could not reach the server. Check the link", "लिंक हटाया": "Link removed", "अनुमति": "Permissions", "फ़िंगरप्रिंट लॉक": "Fingerprint lock", "ऐप खोलने पर फ़िंगरप्रिंट पूछा जाएगा": "Your fingerprint is asked when you open the app", "चालू करें": "Turn on", "इस फ़ोन में फ़िंगरप्रिंट सेट नहीं है। फ़ोन की Settings में पहले सेट करें": "No fingerprint set up on this phone. Set it in phone Settings first", "ऐप लॉक है": "App is locked", "फ़िंगरप्रिंट से खोलें": "Unlock with fingerprint", "पासवर्ड से लॉगिन करें": "Log in with password", "🔒 फ़िंगरप्रिंट लॉक बंद करें": "🔒 Turn off fingerprint lock", "🔒 फ़िंगरप्रिंट लॉक चालू करें": "🔒 Turn on fingerprint lock", "ऑफ़र का नाम": "Offer name", "ऑफ़र की जानकारी": "Offer details", "ग्राहकों को नोटिफिकेशन भी भेजें": "Also notify customers", "ऑफ़र जोड़ें": "Add offer", "ऑफ़र जुड़ गया": "Offer added", "अभी कोई ऑफ़र नहीं": "No offers yet", "ऑफ़र": "Offers", "की छूट": "off", "कूपन ": "Coupon ", "ग्राहक तक रास्ता देखें": "Directions to customer", "अंग्रेज़ी नाम": "English name", "📱 मोबाइल नंबर से लॉगिन करें": "📱 Login with mobile number", "पासवर्ड भूल गए?": "Forgot password?", "मालिक को फ़ोन करें। वे आपका पुराना खाता हटा देंगे, फिर उसी मोबाइल नंबर से नया खाता बनाएँ।": "Call the owner. They will delete your old account, then sign up again with the same mobile number.", "पुराने ऑर्डर नए खाते में नहीं दिखेंगे।": "Old orders will not show in the new account.", "PIN लॉक लगाएँ": "Set a PIN lock", "ऐप खोलने पर यह PIN पूछा जाएगा (4 या 5 अंक)": "This PIN is asked when you open the app (4 or 5 digits)", "PIN दोबारा लिखें": "Repeat PIN", "नया PIN": "New PIN", "PIN सेव करें": "Save PIN", "बाद में": "Later", "PIN 4 या 5 अंकों का रखें": "PIN must be 4 or 5 digits", "दोनों PIN एक जैसे नहीं हैं": "PINs do not match", "PIN डालें": "Enter PIN", "PIN भूल गए? पासवर्ड से लॉगिन करें": "Forgot PIN? Log in with password", "गलत PIN": "Wrong PIN", "खोलें": "Unlock", "PIN बदलें": "Change PIN", "PIN हटाएँ": "Remove PIN", "PIN लगाएँ": "Set PIN", "PIN लॉक": "PIN lock", "ऑर्डर कन्फर्म करें?": "Confirm your order?", "कुल (डिलीवरी सहित)": "Total (with delivery)", "हाँ, ऑर्डर करें": "Yes, place order", "नहीं, वापस": "No, go back", "नोटिफिकेशन भेजें": "Send notification", "अभी कोई नोटिफिकेशन नहीं": "No notifications yet", "नोटिफिकेशन": "Notifications", "अनुमति सेटिंग": "Permissions", "बंद करें": "Close", "ऑर्डर देखें और अलार्म बंद करें": "View order and stop alarm", "अनुमति दें": "Allow permissions", "नोटिफिकेशन चालू करें": "Turn on notifications", "लोकेशन / मैप चालू करें": "Turn on location / maps", "कैमरा चालू करें": "Turn on camera", "अलार्म की आवाज़ जाँचें": "Test alarm sound", "हो गया": "Done", "चालू है": "On", "नहीं मिली, फ़ोन की Settings में अनुमति दें": "Not allowed. Allow it in phone Settings", "शीर्षक (जैसे आज का ऑफ़र)": "Title (e.g. today's offer)", "शीर्षक और संदेश दोनों भरें": "Enter both title and message", "शीर्षक": "Title", "संदेश": "Message", "सभी ग्राहकों को भेजें": "Send to all customers", "भेज दिया": "Sent", "लोड हो रहा है...": "Loading...", "नया अपडेट आया है, यहाँ दबाएँ": "New update available, tap here", "नया नाम": "New name", "सेव करें": "Save", "रहने दें": "Cancel", "नाम बदलें": "Rename", "नाम खाली नहीं रख सकते": "Name cannot be empty", "ऑर्डर रेस्टोरेंट तक नहीं पहुँचा। रेस्टोरेंट को कॉल करें:": "Order did not reach the restaurant. Call:", "बंद करने के लिए दबाएँ": "tap to close", "आपका ऑर्डर": "Your order", "कन्फर्म हो गया": "is confirmed", "ऑर्डर भेज दिया": "Order sent", "कन्फर्म, खाना बन रहा है": "Confirmed, being prepared", "ऑर्डर कैंसल हो गया": "Order cancelled", "भेजा": "Sent", "कन्फर्म": "Confirmed", "पहुँचा": "Delivered", "10 अंकों का मोबाइल नंबर भरें": "Enter a 10-digit mobile number", "इस नंबर से खाता पहले से है, लॉगिन करें": "This number already has an account, please log in", "मेरा खाता": "My account", "खाता / पासवर्ड": "Account / Password", "सर्वर से जुड़ नहीं पाया। इंटरनेट चालू करके ऐप दोबारा खोलें": "Could not reach the server. Turn on internet and reopen", "सर्वर ने अनुमति नहीं दी। Firestore Rules जाँचें": "Server denied access. Check Firestore Rules", "सर्वर पर सेव नहीं हुआ। इंटरनेट जाँचें": "Not saved on server. Check internet", "इंटरनेट जाँचें": "Check your internet", "ऑर्डर रेस्टोरेंट को पहुँच गया": "Order reached the restaurant", "नया ऑर्डर आया है": "New order received", "आपके ऑर्डर का स्टेटस बदला है": "Your order status changed", "लोकेशन की अनुमति दें, तभी ग्राहक को दिखेगी": "Allow location so the customer can see it", "डिलीवरी वाले की live लोकेशन": "Delivery person's live location"});
+Object.assign(EN,{"अपडेट जाँच रहे हैं...": "Checking for update...", "जाँच नहीं हो पाई, इंटरनेट देखें": "Could not check, see your internet", "अभी अपडेट नहीं हुआ, नया वर्ज़न बाकी है": "Not updated yet, a new version is waiting", "आपका ऐप अपडेट है": "Your app is up to date", "आपका वर्ज़न": "Your version", "नया वर्ज़न": "New version", "अभी अपडेट करें": "Update now", "दोबारा जाँचें": "Check again", "ऐप अपडेट हो गया": "App updated", "ऐप अपडेट नहीं हुआ": "App did not update", "ऐप पूरा बंद करें, इंटरनेट देखें और 2-3 मिनट बाद दोबारा खोलें।": "Close the app fully, check internet and open again after 2-3 minutes.", "ठीक है": "OK", "डिलीवरी का पता चुनें": "Select delivery address", "अभी कोई पता सेव नहीं है। कार्ट में पता भरकर सेव करें।": "No saved address yet. Fill it in the cart and save it.", "पता चुनें": "Choose address", "थीम बदलें": "Change theme", "जोड़ें": "Add", "आपके लिए": "For you", "खोज के नतीजे": "Search results", "आइटम": "items", "कुछ नहीं मिला": "Nothing found", "दूसरा नाम लिखें या category बदलें": "Try another name or category", "सभी": "All", "क्या खाएँगे?": "What will you eat?", "अपनी पसंद की category चुनें": "Pick a category", "खोजें": "Explore", "कार्ट की रकम": "Cart total", "कार्ट देखें": "View cart", "सेव पते": "Saved addresses", "डार्क मोड": "Dark mode", "ऑर्डर की स्थिति": "Order tracking", "रेस्टोरेंट को मिल गया": "Sent to the restaurant", "आपका खाना तैयार हो रहा है": "Your food is being prepared", "डिलीवरी वाला आ रहा है": "Delivery partner is on the way", "खाने का आनंद लें": "Enjoy your food", "देखें": "View", "फ्री डिलीवरी": "Free delivery", "कार्ट में लगाएँ": "apply in cart", "कोड ": "Code ", "✅ लोकेशन चालू है": "✅ Location is on", "✅ नोटिफिकेशन चालू है": "✅ Notifications are on", "❌ इस फ़ोन में लोकेशन नहीं चलती": "❌ Location does not work on this phone", "❌ अनुमति बंद है: Settings → Apps → इस ऐप → Permissions → Location → Allow": "❌ Permission is off: Settings → Apps → this app → Permissions → Location → Allow", "⚠️ अनुमति मिल गई, पर फ़ोन की Location (GPS) चालू करें और दोबारा दबाएँ": "⚠️ Permission granted. Now turn on Location (GPS) on the phone and tap again", "खाना खत्म हो गया": "Item finished", "रेस्टोरेंट बंद है": "Restaurant is closed", "पता बहुत दूर है": "Address is too far", "पेमेंट नहीं मिला": "Payment not received", "फ़ोन पर संपर्क नहीं हुआ": "Could not reach you by phone", "तक पहुँचने का अनुमान": "estimated arrival", "कैंसल की वजह चुनें": "Choose a cancel reason", "कैंसल की वजह": "Cancel reason", "✅ पेमेंट मिल गया": "✅ Payment received", "पेमेंट का निशान हटाएँ": "Remove payment mark", "💰 पैसा मिल गया": "💰 Money received", "⚠️ दाम जाँचें": "⚠️ Check the price", "स्वीकार करें, खाना पहुँचेगा:": "Accept, food will arrive in:", "मिनट": "min", "ऑर्डर लेने का समय": "Order timing", "खुलने का समय": "Opening time", "बंद होने का समय": "Closing time", "समय सेव करें": "Save timing", "खुलने और बंद होने का अलग-अलग समय चुनें": "Choose different opening and closing times", "✅ समय सेव हो गया: ": "✅ Timing saved: ", "पासवर्ड दिखाएँ": "Show password", "Push notification चालू नहीं हो पाया": "Could not turn on push notifications", "लिंक सेव करें": "Save link", "✅ लिंक जुड़ा है": "✅ Link connected", "लिंक https:// से शुरू और .workers.dev पर खत्म होना चाहिए": "The link must start with https:// and end with .workers.dev", "जाँच रहे हैं...": "Checking...", "Server मिला, पर SA secret नहीं डला है": "Server found, but the SA secret is missing", "Server से जुड़ नहीं पाया। लिंक जाँचें": "Could not reach the server. Check the link", "लिंक हटाया": "Link removed", "अनुमति": "Permissions", "फ़िंगरप्रिंट लॉक": "Fingerprint lock", "ऐप खोलने पर फ़िंगरप्रिंट पूछा जाएगा": "Your fingerprint is asked when you open the app", "चालू करें": "Turn on", "इस फ़ोन में फ़िंगरप्रिंट सेट नहीं है। फ़ोन की Settings में पहले सेट करें": "No fingerprint set up on this phone. Set it in phone Settings first", "ऐप लॉक है": "App is locked", "फ़िंगरप्रिंट से खोलें": "Unlock with fingerprint", "पासवर्ड से लॉगिन करें": "Log in with password", "🔒 फ़िंगरप्रिंट लॉक बंद करें": "🔒 Turn off fingerprint lock", "🔒 फ़िंगरप्रिंट लॉक चालू करें": "🔒 Turn on fingerprint lock", "ऑफ़र का नाम": "Offer name", "ऑफ़र की जानकारी": "Offer details", "ग्राहकों को नोटिफिकेशन भी भेजें": "Also notify customers", "ऑफ़र जोड़ें": "Add offer", "ऑफ़र जुड़ गया": "Offer added", "अभी कोई ऑफ़र नहीं": "No offers yet", "ऑफ़र": "Offers", "की छूट": "off", "कूपन ": "Coupon ", "ग्राहक तक रास्ता देखें": "Directions to customer", "अंग्रेज़ी नाम": "English name", "📱 मोबाइल नंबर से लॉगिन करें": "📱 Login with mobile number", "पासवर्ड भूल गए?": "Forgot password?", "मालिक को फ़ोन करें। वे आपका पुराना खाता हटा देंगे, फिर उसी मोबाइल नंबर से नया खाता बनाएँ।": "Call the owner. They will delete your old account, then sign up again with the same mobile number.", "पुराने ऑर्डर नए खाते में नहीं दिखेंगे।": "Old orders will not show in the new account.", "PIN लॉक लगाएँ": "Set a PIN lock", "ऐप खोलने पर यह PIN पूछा जाएगा (4 या 5 अंक)": "This PIN is asked when you open the app (4 or 5 digits)", "PIN दोबारा लिखें": "Repeat PIN", "नया PIN": "New PIN", "PIN सेव करें": "Save PIN", "बाद में": "Later", "PIN 4 या 5 अंकों का रखें": "PIN must be 4 or 5 digits", "दोनों PIN एक जैसे नहीं हैं": "PINs do not match", "PIN डालें": "Enter PIN", "PIN भूल गए? पासवर्ड से लॉगिन करें": "Forgot PIN? Log in with password", "गलत PIN": "Wrong PIN", "खोलें": "Unlock", "PIN बदलें": "Change PIN", "PIN हटाएँ": "Remove PIN", "PIN लगाएँ": "Set PIN", "PIN लॉक": "PIN lock", "ऑर्डर कन्फर्म करें?": "Confirm your order?", "कुल (डिलीवरी सहित)": "Total (with delivery)", "हाँ, ऑर्डर करें": "Yes, place order", "नहीं, वापस": "No, go back", "नोटिफिकेशन भेजें": "Send notification", "अभी कोई नोटिफिकेशन नहीं": "No notifications yet", "नोटिफिकेशन": "Notifications", "अनुमति सेटिंग": "Permissions", "बंद करें": "Close", "ऑर्डर देखें और अलार्म बंद करें": "View order and stop alarm", "अनुमति दें": "Allow permissions", "नोटिफिकेशन चालू करें": "Turn on notifications", "लोकेशन / मैप चालू करें": "Turn on location / maps", "कैमरा चालू करें": "Turn on camera", "अलार्म की आवाज़ जाँचें": "Test alarm sound", "हो गया": "Done", "चालू है": "On", "नहीं मिली, फ़ोन की Settings में अनुमति दें": "Not allowed. Allow it in phone Settings", "शीर्षक (जैसे आज का ऑफ़र)": "Title (e.g. today's offer)", "शीर्षक और संदेश दोनों भरें": "Enter both title and message", "शीर्षक": "Title", "संदेश": "Message", "सभी ग्राहकों को भेजें": "Send to all customers", "भेज दिया": "Sent", "लोड हो रहा है...": "Loading...", "नया अपडेट आया है, यहाँ दबाएँ": "New update available, tap here", "नया नाम": "New name", "सेव करें": "Save", "रहने दें": "Cancel", "नाम बदलें": "Rename", "नाम खाली नहीं रख सकते": "Name cannot be empty", "ऑर्डर रेस्टोरेंट तक नहीं पहुँचा। रेस्टोरेंट को कॉल करें:": "Order did not reach the restaurant. Call:", "बंद करने के लिए दबाएँ": "tap to close", "आपका ऑर्डर": "Your order", "कन्फर्म हो गया": "is confirmed", "ऑर्डर भेज दिया": "Order sent", "कन्फर्म, खाना बन रहा है": "Confirmed, being prepared", "ऑर्डर कैंसल हो गया": "Order cancelled", "भेजा": "Sent", "कन्फर्म": "Confirmed", "पहुँचा": "Delivered", "10 अंकों का मोबाइल नंबर भरें": "Enter a 10-digit mobile number", "इस नंबर से खाता पहले से है, लॉगिन करें": "This number already has an account, please log in", "मेरा खाता": "My account", "खाता / पासवर्ड": "Account / Password", "सर्वर से जुड़ नहीं पाया। इंटरनेट चालू करके ऐप दोबारा खोलें": "Could not reach the server. Turn on internet and reopen", "सर्वर ने अनुमति नहीं दी। Firestore Rules जाँचें": "Server denied access. Check Firestore Rules", "सर्वर पर सेव नहीं हुआ। इंटरनेट जाँचें": "Not saved on server. Check internet", "इंटरनेट जाँचें": "Check your internet", "ऑर्डर रेस्टोरेंट को पहुँच गया": "Order reached the restaurant", "नया ऑर्डर आया है": "New order received", "आपके ऑर्डर का स्टेटस बदला है": "Your order status changed", "लोकेशन की अनुमति दें, तभी ग्राहक को दिखेगी": "Allow location so the customer can see it", "डिलीवरी वाले की live लोकेशन": "Delivery person's live location"});
 function buildRX(){RX=new RegExp(Object.keys(EN).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"g")}
 buildRX();
 if(au)au.onAuthStateChanged(async user=>{if(!user){const was=ready;ready=true;if(me&&!busy){stop();me=null;draw()}else if(!was&&!busy)draw();return}if(busy||me){ready=true;return}
  try{const p=await profileOf(user);if(p&&!busy&&!me){begin(user.email.endsWith("@punjabitadka.app")?user.email.split("@")[0]:user.email,p);lockScreen()}}catch(e){note_(authText(e))}if(!me){const was=ready;ready=true;if(!was)draw()}});
 // ---- confirm, notifications, alarm, permissions, update check ----
-const BUILD="1798632281";
+const BUILD="1798687426";
 let sure=false,ready=!au,notices=[],swReg=null,alarmTimer=null,lastCheck=0;
 const sheet=(id,html)=>{let e=$(id);if(!e||!e.classList){e=document.createElement("div");e.id=id;e.className="sheet";document.body.appendChild(e)}e.innerHTML=`<div class="box">${html}</div>`;translate();return e};
 const shut=id=>{const e=$(id);e&&e.remove&&e.remove()};
@@ -488,10 +489,22 @@ function listenNotices(role){let first=true;unsubs.push(db.collection("notices")
 const loginBase=loginPage;loginPage=()=>ready?loginBase():`<img class="biglogo" src="${logo()}" alt="logo"><h2>लोड हो रहा है...</h2>`;
 
 // tell the user when a newer version is on GitHub
-async function checkUpdate(){if(location.protocol!=="https:"||Date.now()-lastCheck<600000)return;lastCheck=Date.now();
- try{const t=await(await fetch(location.pathname+"?t="+Date.now(),{cache:"no-store"})).text(),m=t.match(/const BUILD="(\d+)"/);
-  if(m&&m[1]!==BUILD&&!$("newver")?.classList){const b=document.body.appendChild(Object.assign(document.createElement("button"),{id:"newver",className:"main",textContent:"⬇️ नया अपडेट आया है, यहाँ दबाएँ"}));b.onclick=()=>location.replace(location.pathname+"?v="+m[1]);translate()}}catch(e){}}
+let latest="",upBusy=false;
+const when=b=>new Date(Number(b)*1000).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",hour12:true});
+const goNew=()=>{save("pt_target",latest);location.replace(location.pathname+"?v="+latest)};
+async function checkUpdate(force){if(location.protocol!=="https:"||upBusy||(!force&&Date.now()-lastCheck<600000))return;lastCheck=Date.now();upBusy=true;if(force){latest="";render()}
+ try{const t=await(await fetch(location.pathname+"?t="+Date.now(),{cache:"no-store"})).text(),m=t.match(/const BUILD="(\d+)"/);latest=m?m[1]:"x";
+  if(m&&Number(m[1])>Number(BUILD)&&!$("newver")?.classList){const b=document.body.appendChild(Object.assign(document.createElement("button"),{id:"newver",className:"main",textContent:"⬇️ नया अपडेट आया है, यहाँ दबाएँ"}));b.onclick=goNew;translate()}}catch(e){latest="x"}
+ upBusy=false;if(document.getElementById("upst"))render()}
+const upBox0=updateBox;updateBox=()=>{const st=!latest?"⏳ अपडेट जाँच रहे हैं...":latest==="x"?"⚠️ जाँच नहीं हो पाई, इंटरनेट देखें":Number(latest)>Number(BUILD)?"⬇️ अभी अपडेट नहीं हुआ, नया वर्ज़न बाकी है":"✅ आपका ऐप अपडेट है";
+ return `<div class="card" id="upst"><h2>${st}</h2><div class="row"><span>आपका वर्ज़न</span><b>${when(BUILD)}</b></div>${Number(latest)>Number(BUILD)?`<div class="row"><span>नया वर्ज़न</span><b>${when(latest)}</b></div><button class="main wide" onclick="goNew()">अभी अपडेट करें</button>`:`<button class="main wide" onclick="checkUpdate(true)">दोबारा जाँचें</button>`}</div>`+upBox0()};
+// after an update: say whether it worked
+(()=>{const old=load("pt_build",""),target=load("pt_target","");const used=old||localStorage.getItem("pt_cfg");
+ save("pt_build",BUILD);if(target)save("pt_target","");
+ const done=used&&old!==BUILD,failed=!done&&target&&Number(target)>Number(BUILD);
+ if(done||failed)setTimeout(()=>sheet("updated",`<h2>${done?"✅ ऐप अपडेट हो गया":"⚠️ ऐप अपडेट नहीं हुआ"}</h2>${done?`<div class="row"><span>आपका वर्ज़न</span><b>${when(BUILD)}</b></div>`:`<div class="mute">ऐप पूरा बंद करें, इंटरनेट देखें और 2-3 मिनट बाद दोबारा खोलें।</div>`}<button class="main wide" onclick="shut('updated')">ठीक है</button>`),600)})();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
+const drawUp=openTab;openTab=k=>{drawUp(k);if(k==="update")checkUpdate(true)};
 checkUpdate();
 
 // fingerprint lock (only inside the APK)
@@ -543,7 +556,8 @@ const lpBase=loginPage;loginPage=()=>{let h=lpBase();if(APP==="c"&&screen==="wel
 // push notifications (APK) through the owner's Cloudflare Worker
 const PN=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.PushNotifications;
 let pushToken="",pushHooked=false;
-const pushURL=()=>/^https:\/\/[a-z0-9.-]+\.workers\.dev\/?$/.test(cfg.push||"")?cfg.push:"";
+const PUSH="https://pt-push.punjabitadkagsn.workers.dev"; // स्थायी push लिंक
+const pushURL=()=>/^https:\/\/[a-z0-9.-]+\.workers\.dev\/?$/.test(cfg.push||"")?cfg.push:PUSH;
 function saveToken(){if(!pushToken||!uid||!db)return;const r=APP==="c"?"c":tab==="o"?"o":"d";db.collection("tokens").doc(pushToken).set({uid,r,k:pushToken,t:Date.now()}).catch(()=>{})}
 async function startPush(){const p=PN();if(!p)return;try{
   if(!pushHooked){pushHooked=true;await p.addListener("registration",t=>{pushToken=t.value;saveToken()});await p.addListener("registrationError",()=>note_("Push notification चालू नहीं हो पाया"))}
@@ -556,11 +570,223 @@ function postNotice(title,body){const d=db.collection("notices").doc();return d.
 const sysBase=sys;sys=(t,b)=>{if(pushToken&&pushURL()&&document.hidden)return;sysBase(t,b)};
 
 // owner: where the push server is
-if(APP==="a"){const adm=admin;admin=()=>adm()+(atab!=="home"?"":`<div class="card"><h2>Push server</h2><input id="purl" placeholder="https://....workers.dev" aria-label="https://....workers.dev" autocapitalize="none" value="${esc(cfg.push||"")}"><button class="main wide" onclick="savePush()">लिंक सेव करें</button><div id="pumsg" role="alert">${pushURL()?"✅ लिंक जुड़ा है":""}</div></div>`)}
+if(APP==="a"){const adm=admin;admin=()=>adm()+(atab!=="home"?"":`<div class="card"><h2>Push server</h2><input id="purl" placeholder="https://....workers.dev" aria-label="https://....workers.dev" autocapitalize="none" value="${esc(pushURL())}"><button class="main wide" onclick="savePush()">लिंक सेव करें</button><div id="pumsg" role="alert">${pushURL()?"✅ लिंक जुड़ा है":""}</div></div>`)}
 async function savePush(){const v=$("purl").value.trim().replace(/\/$/,""),msg=t=>{const e=$("pumsg");if(e){e.textContent=t;translate()}};
  if(v&&!/^https:\/\/[a-z0-9.-]+\.workers\.dev$/.test(v))return msg("लिंक https:// से शुरू और .workers.dev पर खत्म होना चाहिए");
  if(v){msg("जाँच रहे हैं...");try{const r=await(await fetch(v)).json();if(!r.key)return msg("Server मिला, पर SA secret नहीं डला है")}catch(e){return msg("Server से जुड़ नहीं पाया। लिंक जाँचें")}}
  document.activeElement.blur();setCfg("push",v);msg(v?"✅ लिंक जुड़ा है":"लिंक हटाया")}
+
+// owner sets the order timing
+if(APP==="a"){const adm=admin;admin=()=>adm()+(atab!=="home"?"":`<div class="card"><h2>ऑर्डर लेने का समय</h2><label class="row"><span>खुलने का समय</span><input type="time" id="tfrom" value="${esc(cfg.from||"10:00")}" style="width:auto;margin:0"></label><label class="row"><span>बंद होने का समय</span><input type="time" id="tto" value="${esc(cfg.to||"21:30")}" style="width:auto;margin:0"></label><button class="main wide" onclick="saveTime()">समय सेव करें</button><div id="tmsg" role="alert">${HOURS}</div></div>`)}
+function saveTime(){const a=$("tfrom").value,b=$("tto").value,msg=t=>{const e=$("tmsg");if(e){e.textContent=t;translate()}};if(!a||!b||a===b)return msg("खुलने और बंद होने का अलग-अलग समय चुनें");
+ document.activeElement.blur();cfg.from=a;setCfg("to",b);msg("✅ समय सेव हो गया: "+HOURS)}
+
+// show / hide button on every password box
+function addEyes(){document.querySelectorAll('input[type="password"]:not([data-eye])').forEach(i=>{i.dataset.eye=1;const w=document.createElement("div"),b=document.createElement("button");w.className="pwbox";i.before(w);w.append(i,b);b.type="button";b.className="eye";b.textContent="👁";b.setAttribute("aria-label","पासवर्ड दिखाएँ");b.setAttribute("aria-pressed","false");
+ b.onclick=()=>{const show=i.type==="password";i.type=show?"text":"password";b.textContent=show?"🙈":"👁";b.setAttribute("aria-pressed",String(show))}})}
+new MutationObserver(addEyes).observe(document.body,{childList:true,subtree:true});addEyes();
+
+// visual polish (added last so it wins)
+document.head.appendChild(document.createElement("style")).textContent=`
+:root,:root[data-theme="dark"],:root:not([data-theme="light"]){--bg:#f3f6f4;--card:#fff;--fg:#14231a;--mute:#667a6e;--line:#e3ebe6;--brand:#1f7a46;--brand2:#2f9b5c;--soft:#eaf5ee}
+body{font-size:14.5px;letter-spacing:.1px;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+header{border-radius:20px!important;padding:12px 14px!important;border:1px solid var(--line)!important;box-shadow:0 2px 12px #0f3d2212!important}
+header img{width:52px!important;height:52px!important;box-shadow:0 0 0 2px var(--soft)}
+header h1{font-size:19px!important;font-weight:700;letter-spacing:-.2px}header div div{color:var(--mute);opacity:1}
+h2{font-size:16px;font-weight:700;border:0;padding:0;margin:20px 0 10px;letter-spacing:-.1px}
+button,input,textarea,select,.file{border-radius:12px;border:1px solid var(--line)}
+button{font-weight:500;min-height:42px}
+input,textarea{background:#f8faf9;padding:12px 14px;margin-bottom:10px}
+input:focus,textarea:focus{background:#fff;border-color:var(--brand2);outline:3px solid #2f9b5c33!important}
+button:focus-visible{outline:3px solid #2f9b5c55!important}
+.main,button.on{background:linear-gradient(135deg,var(--brand2),var(--brand))!important;border-color:transparent!important;color:#fff!important;box-shadow:0 6px 16px #1f7a4633!important;font-weight:700}
+.card,.item,.tile{border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px #0f3d220d,0 8px 24px #0f3d220a!important}
+.card{padding:16px;margin-bottom:12px}.card>h2{margin:0 0 12px}
+.row:not(.card){padding:11px 0}.card.row{padding:15px 16px}.row:last-child{border-bottom:0}
+.tile b{font-weight:500;font-size:13px}.tile em{color:var(--brand)!important;font-weight:700}
+.cats button{border-radius:16px}.cats .sel,.sizes .sel{border-color:var(--brand2)!important;background:var(--soft)}
+.plus,.step button{background:var(--brand)!important;min-height:0}
+.banner{background:linear-gradient(120deg,#0d3b22,#23804a)!important;border-radius:22px;box-shadow:0 10px 24px #0d3b2233}
+.call{border:1px solid var(--line)!important;background:var(--soft)!important;color:var(--brand)!important;border-radius:14px}
+.bar{border:0!important;border-radius:22px 22px 0 0;box-shadow:0 -4px 24px #0f3d2217!important;padding-top:8px}
+.bar .tabs button{min-width:56px;border-radius:14px;color:var(--mute)}.bar .tabs button.on{background:var(--soft)!important;color:var(--brand)!important;box-shadow:none!important}
+.bar .tabs sup{background:#e5484d}
+#drop{border-radius:18px;padding:8px}#drop button{border:0;box-shadow:none}
+.sheet{background:#0b1a1199!important}.box{border-radius:24px;box-shadow:0 24px 60px #0005}
+body.auth .card{border-radius:24px;padding:22px}
+.pwbox{position:relative}.pwbox input{padding-right:54px!important}.pwbox .eye{position:absolute;right:4px;top:3px;border:0;background:transparent;box-shadow:none;min-height:40px;padding:4px 10px;font-size:18px}
+`;
+
+// order extras: arrival time, payment received, cancel reason, price check
+const clock=t=>new Date(t).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
+const WHY=["खाना खत्म हो गया","रेस्टोरेंट बंद है","पता बहुत दूर है","पेमेंट नहीं मिला","फ़ोन पर संपर्क नहीं हुआ"];
+function priceProblems(o){const bad=[];let s=0;for(const[k,q,p]of o.items){s+=q*p;const now=priceOf(k);if(!(q>0&&q===Math.floor(q)))bad.push(`${k}: मात्रा ${q}`);if(!now)bad.push(`${k}: मेन्यू में नहीं`);else if(now!==p)bad.push(`${k}: ₹${p} लिखा है, मेन्यू में ₹${now}`)}
+ const fee=cfg.free&&s>=cfg.free?0:FEE;if(o.fee<fee)bad.push(`डिलीवरी चार्ज ₹${o.fee}, होना चाहिए ₹${fee}`);if(o.disc<0||o.disc>(cfg.code?cfg.disc||0:0))bad.push(`छूट ₹${o.disc} सही नहीं`);if(o.t!==s+o.fee-o.disc)bad.push(`कुल ₹${o.t}, जोड़ ₹${s+o.fee-o.disc}`);return bad}
+function acceptIn(id,min){const o=orders.find(o=>o.id===id);if(!o||o.s!==0)return;o.eta=Date.now()+min*60000;step(id)}
+function markPaid(id){const o=orders.find(o=>o.id===id);if(!o)return;o.paid=!o.paid;save("pt_o",orders);render()}
+const card0=card;card=(o,btn)=>{const owner=APP==="a"&&tab==="o";let x="";
+ if(o.eta&&(o.s===1||o.s===2))x+=`<div class="now">⏱ ${clock(Number(o.eta))} तक पहुँचने का अनुमान</div>`;
+ if(o.s===4&&o.why)x+=`<div class="now off">कैंसल की वजह: ${esc(o.why)}</div>`;
+ if(o.paid&&o.pm!=="cod")x+=`<div class="now">✅ पेमेंट मिल गया</div>`;
+ if(owner){const bad=o.s===0?priceProblems(o):[];
+  if(bad.length)x+=`<div class="warn"><b>⚠️ दाम जाँचें</b>${bad.map(b=>`<div>${esc(b)}</div>`).join("")}</div>`;
+  if(o.s===0)x+=`<div class="mute">स्वीकार करें, खाना पहुँचेगा:</div><div class="b">${[20,30,45,60].map(m=>`<button onclick="acceptIn(${o.id},${m})">${m} मिनट</button>`).join("")}</div>`;
+  if(o.pm!=="cod"&&o.s!==4)x+=`<button onclick="markPaid(${o.id})">${o.paid?"पेमेंट का निशान हटाएँ":"💰 पैसा मिल गया"}</button>`;
+  if(cancelAsk===o.id)x+=`<select id="why${o.id}" aria-label="कैंसल की वजह"><option value="">कैंसल की वजह चुनें</option>${WHY.map(w=>`<option value="${w}">${w}</option>`).join("")}</select>`}
+ const h=card0(o,btn),end=h.lastIndexOf("</div>");return h.slice(0,end)+x+h.slice(end)};
+if(APP==="a"){const cancel0=cancelByOwner;cancelByOwner=id=>{if(cancelAsk===id){const sel=$("why"+id),o=orders.find(o=>o.id===id);if(sel&&o&&sel.value)o.why=sel.value;sel&&sel.blur()}cancel0(id)}}
+
+// location permission button: try a rough fix too, and say what is actually wrong
+permLoc=function(el){const set=t=>{el.textContent=t;translate()},ok=()=>{save("pt_locok",1);set("✅ लोकेशन चालू है")};
+ if(!navigator.geolocation)return set("❌ इस फ़ोन में लोकेशन नहीं चलती");set("लोकेशन ढूँढ रहे हैं...");
+ const fail=e=>{if(e.code===1){save("pt_locok",0);return set("❌ अनुमति बंद है: Settings → Apps → इस ऐप → Permissions → Location → Allow")}ok();set("⚠️ अनुमति मिल गई, पर फ़ोन की Location (GPS) चालू करें और दोबारा दबाएँ")};
+ navigator.geolocation.getCurrentPosition(ok,e=>e.code===1?fail(e):navigator.geolocation.getCurrentPosition(ok,fail,{enableHighAccuracy:false,timeout:20000,maximumAge:300000}),{enableHighAccuracy:true,timeout:10000,maximumAge:60000})};
+const permBase=askPerms;askPerms=()=>{permBase();const b=document.querySelector('#perms button[onclick^="permLoc"]');if(!b)return;const on=()=>{b.textContent="✅ लोकेशन चालू है";translate()};
+ if(load("pt_locok",0))on();if(navigator.permissions)navigator.permissions.query({name:"geolocation"}).then(p=>{if(p.state==="granted")on();else if(p.state==="denied"){b.textContent="📍 लोकेशन / मैप चालू करें";translate()}}).catch(()=>{});
+ const n=document.querySelector('#perms button[onclick^="permNote"]');if(n&&window.Notification&&Notification.permission==="granted"){n.textContent="✅ नोटिफिकेशन चालू है";translate()}};
+
+// ---- QuickDrop-style interface ----
+const svg=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const I={home:svg('<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),
+ explore:svg('<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'),
+ orders:svg('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>'),
+ user:svg('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
+ bell:svg('<path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/>'),
+ moon:svg('<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>'),
+ sun:svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/>'),
+ search:svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'),
+ pin:svg('<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>'),
+ chev:svg('<path d="M9 6l6 6-6 6"/>')};
+const CG={"नॉन-वेज":"g1","वेज":"g2","फ़ास्ट फ़ूड":"g3","अंडा":"g4","रोटी-लस्सी":"g5"};
+const gOf=c=>CG[c]||"g1",icOf=c=>ICON[c]||"🍽️";
+let dark=load("pt_dark",0),qcat="",qtext="";
+function setDark(v){dark=v;save("pt_dark",v);document.documentElement.classList.toggle("dark",!!v);render()}
+document.documentElement.classList.toggle("dark",!!dark);
+const initials=()=>String(dlv.n||me||"?").trim().split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
+
+// header: logo, delivery address, theme, bell, profile
+function addressSheet(){const a=addrs(),l=[["home","घर"],["shop","दुकान"]].filter(([k])=>a[k]);
+ sheet("addr",`<h2>डिलीवरी का पता चुनें</h2>${l.map(([k,t])=>`<button class="pick${dlv.a===a[k]?" sel":""}" onclick="useAddr('${k}');shut('addr')">${I.pin}<span><b>${t}</b><small>${esc(a[k])}</small></span></button>`).join("")||'<div class="mute">अभी कोई पता सेव नहीं है। कार्ट में पता भरकर सेव करें।</div>'}<button class="main wide" onclick="shut('addr')">बंद करें</button>`)}
+function decorate(){const h=document.querySelector("header");if(!h)return;const cust=!!me&&tab==="c";
+ document.body.classList.toggle("cust",cust);document.body.dataset.ct=cust?ctab:"";
+ let act=$("hact");if(!act){act=document.createElement("div");act.id="hact";const dots=$("dots");h.insertBefore(act,dots)}
+ const bell=$("bell");if(bell&&bell.dataset.i!=="1"){bell.dataset.i=1;bell.firstChild.textContent="";bell.insertAdjacentHTML("afterbegin",I.bell)}
+ const want=me?`${dark}|${cust?initials():""}`:"";
+ if(act.dataset.v!==want){act.dataset.v=want;act.innerHTML=me?`<button class="rnd" onclick="setDark(${dark?0:1})" aria-label="थीम बदलें">${dark?I.sun:I.moon}</button>${cust?`<button class="ava" onclick="openTab('acc')" aria-label="खाता">${esc(initials())}</button>`:""}`:""}
+ let ad=$("haddr");if(!ad){ad=document.createElement("button");ad.id="haddr";ad.onclick=addressSheet;h.children[1].appendChild(ad)}
+ ad.hidden=!cust;const t=cust?(dlv.a||"पता चुनें"):"";if(ad.dataset.v!==t){ad.dataset.v=t;ad.innerHTML=cust?`${I.pin}<span>${esc(t)}</span> ▾`:""}}
+
+// home
+const dishes=()=>{const l=[];for(const c in M)M[c].forEach((x,i)=>{const[n,a,b]=x.split(",");if(!off[n])l.push({c,i,n,a,b})});return l};
+const shown=()=>{const q=qtext.trim().toLowerCase();return dishes().filter(d=>(q||!qcat||d.c===qcat)&&(!q||(d.n+" "+(EN[d.n]||"")+" "+d.c).toLowerCase().includes(q)))};
+const keyOf=(d,l)=>l?`${d.n} (${l})`:d.n;
+function qadd(c,i,delta){const[n,a,b]=M[c][i].split(","),z=sizes(c,a,b);if(z.length>1){const open=()=>sheet("sizes",`<h2>${n}</h2>${z.map(([pr,l])=>{const k=`${n} (${l})`,q=cart[k]?cart[k].q:0;return `<div class="row"><span><b>${l}</b><br>₹${pr}</span>${stepper(q,`sizeStep('${c}',${i},'${l}',-1)`,`sizeStep('${c}',${i},'${l}',1)`)}</div>`}).join("")}<button class="main wide" onclick="shut('sizes')">हो गया</button>`);return open()}
+ add(z[0][1]?`${n} (${z[0][1]})`:n,z[0][0],delta)}
+function sizeStep(c,i,l,delta){const[n,a,b]=M[c][i].split(","),z=sizes(c,a,b).find(x=>x[1]===l),k=`${n} (${l})`;if(delta<0&&!cart[k])return;add(k,z[0],delta);qadd(c,i,0)}
+const stepper=(q,minus,plus)=>q?`<span class="qstep"><button onclick="event.stopPropagation();${minus}" aria-label="कम करें">−</button><b>${q}</b><button onclick="event.stopPropagation();${plus}" aria-label="और">+</button></span>`:`<button class="addb" onclick="event.stopPropagation();${plus}">जोड़ें</button>`;
+function dishCard(d){const z=sizes(d.c,d.a,d.b),q=z.reduce((t,[p,l])=>t+((cart[keyOf(d,l)]||{}).q||0),0),pic=photo4(d.n),tag=cfg.special&&cfg.special.includes(d.n)?"आज का स्पेशल":favs[me+"|"+d.n]?"पसंद":"";
+ return `<div class="dish-card" onclick="view1('${d.c}',${d.i})"><div class="thumb ${gOf(d.c)}">${pic?`<img src="${pic}" alt="">`:`<i>${icOf(d.c)}</i>`}${tag?`<em>${tag}</em>`:""}</div><div class="di"><small>${d.c}</small><h4>${d.n}</h4><small>${z.length>1?z.map(([p,l])=>`${l} ₹${p}`).join(" · "):z[0][1]||"1 पीस"}</small><div class="dp"><b>₹${z[0][0]}</b>${z.length>1&&q?`<button class="addb on" onclick="event.stopPropagation();qadd('${d.c}',${d.i},1)">${q} · जोड़ें</button>`:stepper(q,`qadd('${d.c}',${d.i},-1)`,`qadd('${d.c}',${d.i},1)`)}</div></div></div>`}
+function listHtml(){const l=shown();return `<div class="sec"><h3>${qtext?"खोज के नतीजे":qcat||"आपके लिए"}</h3><span>${l.length} आइटम</span></div>`+(l.map(dishCard).join("")||`<div class="empty"><i>${I.search}</i><b>कुछ नहीं मिला</b><div class="mute">दूसरा नाम लिखें या category बदलें</div></div>`)}
+function search(v){qtext=v;const e=$("qitems");if(e){e.innerHTML=listHtml();translate()}}
+function chip(c){qcat=c;if(c)cat=c;qtext="";render()}
+function banners(){const b=[];const open=`${isOpen()?"🟢 अभी खुला है":"🔴 अभी बंद है"} · ${HOURS}`;
+ for(const o of offers())b.push(["ऑफ़र",esc(o.t),esc(o.d),"🎁","b1"]);
+ if(cfg.code&&cfg.disc)b.push(["कूपन",`₹${cfg.disc} की छूट`,`कोड <u>${esc(cfg.code)}</u> कार्ट में लगाएँ`,"🏷️","b2"]);
+ if(cfg.special)b.push(["आज का स्पेशल",esc(cfg.special),open,"⭐","b3"]);
+ b.push([cfg.free?"फ्री डिलीवरी":"पंजाबी तड़का",cfg.free?`₹${cfg.free} से ऊपर फ्री डिलीवरी`:"गरमा-गरम खाना",open,"🛵",b.length?"b2":"b1"]);
+ return `<div class="promos">${b.map(([tag,t,s,ic,g])=>`<div class="promo ${g}"><span>${tag}</span><h2>${t}</h2><p>${s}</p><i>${ic}</i></div>`).join("")}</div>`}
+function activeBanner(){return orders.filter(o=>o.s<3).slice(0,3).map(o=>`<button class="track" onclick="trackSheet(${o.id})"><i>🛵</i><span><b>${WORDS[o.s]}</b><small>ऑर्डर #${o.id}${o.eta&&o.s?` · ${clock(Number(o.eta))} तक`:""}</small></span><em>देखें</em></button>`).join("")}
+function trackSheet(id){const o=orders.find(o=>o.id===id);if(!o)return;const st=[["ऑर्डर भेज दिया","रेस्टोरेंट को मिल गया","✓"],["खाना बन रहा है","आपका खाना तैयार हो रहा है","🔥"],["रास्ते में","डिलीवरी वाला आ रहा है","🛵"],["पहुँच गया","खाने का आनंद लें","🏠"]],p=[10,40,75,100][o.s]||0;
+ sheet("track",`<small class="kick">ऑर्डर की स्थिति</small><h2>ऑर्डर #${o.id}</h2><div class="way"><i>🍳</i><span><u style="width:${p}%"></u></span><i>🏠</i>${o.eta&&o.s&&o.s<3?`<em>${clock(Number(o.eta))} तक</em>`:""}</div>${o.s===2&&o.rider?mapBox(o.rider):""}${o.s===4?`<div class="now off">❌ ऑर्डर कैंसल हो गया</div>`:st.map(([t,s,ic],i)=>`<div class="tstep${i<=o.s?" done":""}"><i>${i<o.s?"✓":ic}</i><span><b>${t}</b><small>${s}</small></span></div>`).join("")}<a class="call" href="tel:+91${own.p.replace(/\D/g,"").slice(-10)}">📞 रेस्टोरेंट को कॉल करें</a><button class="main wide" onclick="shut('track')">बंद करें</button>`)}
+if(APP==="c"){
+ homePage=()=>`<div class="sbox">${I.search}<input class="search" placeholder="खाना खोजें" aria-label="खाना खोजें" value="${esc(qtext)}" oninput="search(this.value)"></div>
+ <div class="chips">${["",...Object.keys(M)].map(c=>`<button class="${qcat===c?"sel":""}" onclick="chip('${c}')"><i>${c?icOf(c):"▦"}</i><span>${c||"सभी"}</span></button>`).join("")}</div>${banners()}${activeBanner()}<div id="qitems">${listHtml()}</div>`;
+ const explorePage=()=>`<h1 class="ptitle">क्या खाएँगे?</h1><p class="mute">अपनी पसंद की category चुनें</p><div class="xgrid">${Object.keys(M).map(c=>`<button class="${gOf(c)}" onclick="qcat=cat='${c}';qtext='';openTab('menu')"><i>${icOf(c)}</i><span><b>${c}</b><small>${M[c].filter(x=>!off[x.split(",")[0]]).length} आइटम</small></span></button>`).join("")}</div>${favList()}<a class="call" href="tel:+91${own.p.replace(/\D/g,"").slice(-10)}">📞 रेस्टोरेंट को कॉल करें: ${esc(own.p)}</a>`;
+ const acc0=account;account=()=>{if(tab!=="c")return acc0();const row=(f,ic,t,x="")=>`<button class="lrow" onclick="${f}"><i>${ic}</i><span>${t}</span>${x||I.chev}</button>`;
+  return `<div class="profile"><div class="ava big">${esc(initials())}</div><div><h2>${esc(dlv.n||me)}</h2><p>${esc(me)}</p></div></div>${row("addressSheet()",I.pin,"सेव पते")}${row("openBell()",I.bell,"नोटिफिकेशन")}${row(`setDark(${dark?0:1})`,I.moon,"डार्क मोड",`<em>${dark?"चालू":"बंद"}</em>`)}${row("openTab('help')",I.explore,"मदद")}${row("openTab('share')",I.user,"ऐप शेयर करें")}${acc0()}`};
+ const bar0=drawBar;drawBar=()=>{if(!(me&&tab==="c")||ctab==="item")return bar0();const bar=$("bar");bar.hidden=false;const n=Object.values(cart).reduce((t,i)=>t+i.q,0);
+  bar.innerHTML=(n&&ctab!=="cart"?`<button class="cartbar" onclick="openTab('cart')"><b>${n}</b><span><small>कार्ट की रकम</small>₹${sum()}</span><em>कार्ट देखें →</em></button>`:"")+`<div class="tabs">${[["menu",I.home,"होम"],["explore",I.explore,"खोजें"],["orders",I.orders,"ऑर्डर"],["acc",I.user,"खाता"]].map(([k,i,t])=>`<button class="${ctab===k?"on":""}" onclick="openTab('${k}')" aria-label="${t}">${i}<span>${t}</span></button>`).join("")}</div>`};
+ const r0=render;render=()=>{r0();if(me&&tab==="c"&&ctab==="explore")$("view").innerHTML=explorePage();decorate()};
+}else{const r0=render;render=()=>{r0();decorate()}}
+const flip1=flip;flip=()=>{flip1();decorate()};
+
+for(const u of["https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap"])document.head.appendChild(Object.assign(document.createElement("link"),{rel:"stylesheet",href:u}));
+document.head.appendChild(document.createElement("style")).textContent=`
+:root,:root[data-theme="dark"],:root:not([data-theme="light"]){--bg:#fff;--card:#fff;--fg:#0f172a;--mute:#64748b;--line:#f1f5f9;--brand:#ea580c;--brand2:#f97316;--gold:#f97316;--soft:#fff7ed;--chip:#f1f5f9;--ink:#0f172a;--inkfg:#fff}
+html.dark,html.dark:root:not([data-theme="light"]){--bg:#0f172a;--card:#172033;--fg:#f1f5f9;--mute:#94a3b8;--line:#263349;--soft:#2b1d16;--chip:#1e293b;--ink:#fff;--inkfg:#0f172a;color-scheme:dark}
+body{font-family:Inter,"Noto Sans Devanagari",system-ui,sans-serif!important;background:var(--bg)!important;color:var(--fg)}
+button,input,textarea,select{font-family:inherit!important}
+.ic{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+header{background:var(--bg)!important;color:var(--fg);border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;padding:10px 0 12px!important;gap:8px!important;display:flex;align-items:center}
+header>img{width:40px!important;height:40px!important;border-radius:12px!important;box-shadow:none}
+header>img+div{flex:1;min-width:0}header h1{font-size:15px!important;font-weight:800;color:var(--fg)!important;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header>img+div>div{font-size:11px;color:var(--mute)}body.cust header>img+div>div{display:none}
+#haddr{display:flex;align-items:center;gap:3px;max-width:100%;width:auto;margin:0;border:0;background:none;box-shadow:none;padding:0;min-height:0;font-size:11px;color:var(--mute);font-weight:500}
+#haddr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}#haddr .ic{width:12px;height:12px;color:var(--brand2);flex:none}
+#hact{display:contents}#hact .rnd{order:1}#bell{order:2}#hact .ava{order:3}#dots{order:4}
+.rnd,#bell{width:36px;height:36px;min-height:0;border-radius:50%!important;background:var(--chip)!important;border:0!important;box-shadow:none!important;color:var(--fg);padding:0!important;display:flex;align-items:center;justify-content:center;position:relative}
+.ava{width:36px;height:36px;min-height:0;border-radius:50%;border:0!important;padding:0;background:linear-gradient(45deg,#f97316,#fbbf24)!important;color:#fff!important;font-weight:700;font-size:12px}
+.ava.big{width:64px;height:64px;border-radius:18px;font-size:20px;display:flex;align-items:center;justify-content:center;flex:none}
+#dots{width:28px;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--fg)!important}
+#bell sup{background:var(--brand2)!important}
+body.cust #langbox{display:none}body.cust[data-ct="acc"] #langbox{display:block;text-align:center!important}
+#lang{border:0!important;background:var(--chip)!important;color:var(--fg);border-radius:99px;font-size:12px}
+.card,.item,.tile{background:var(--card)!important;color:var(--fg);border:1px solid var(--line)!important;border-radius:20px!important;box-shadow:0 1px 3px #0f172a0f!important}
+input,textarea,select{background:var(--chip)!important;color:var(--fg)!important;border:2px solid transparent!important;border-radius:16px!important}
+input:focus,textarea:focus,select:focus{border-color:#f9731680!important;outline:0!important;background:var(--chip)!important}
+button{color:var(--fg)}
+.main,button.on{background:var(--brand)!important;color:#fff!important;border-radius:16px!important;box-shadow:0 8px 18px #ea580c40!important}
+.pill,.file,.cats button,.sizes button,button:not([class]){background:var(--chip);border-color:transparent}
+.call{background:var(--soft)!important;color:var(--brand)!important;border:0!important;border-radius:16px}
+.live,.now{border-color:var(--brand2)!important;color:var(--brand)!important}.steps span.done{background:var(--brand2)!important;color:#fff!important;border-color:var(--brand2)!important}
+.plus,.step button{background:var(--brand2)!important;color:#fff!important}.tile em,.total,.total span{color:var(--brand)!important}
+.sizes .sel{border-color:var(--brand2)!important;background:var(--soft)!important}
+.sbox{position:relative;margin:12px 0 0}.sbox .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:#94a3b8;z-index:1}.sbox input{width:100%;box-sizing:border-box;padding:11px 14px 11px 40px!important;margin:0!important;font-size:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}.chips::-webkit-scrollbar,.promos::-webkit-scrollbar{display:none}
+.chips button{flex:none;display:flex;gap:6px;align-items:center;border:0!important;border-radius:99px!important;background:var(--chip)!important;box-shadow:none!important;padding:8px 14px;min-height:0;font-size:12px;font-weight:700;color:var(--fg)}
+.chips button i{font-style:normal}.chips button.sel{background:var(--ink)!important;color:var(--inkfg)!important}
+.promos{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:12px;scrollbar-width:none}
+.promo{flex:0 0 100%;box-sizing:border-box;scroll-snap-align:center;border-radius:24px;padding:16px;color:#fff;position:relative;overflow:hidden;min-height:132px}
+.promos .promo:not(:only-child){flex-basis:92%}
+.promo>*{position:relative;max-width:72%}.promo span{display:inline-block;background:#fff3;border-radius:99px;padding:3px 10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+.promo h2{color:#fff!important;font-size:20px;font-weight:800;line-height:1.2;margin:8px 0 0!important}.promo p{font-size:12px;margin:4px 0 0;opacity:.94}
+.promo i{position:absolute;right:-6px;bottom:-14px;font-size:84px;font-style:normal;opacity:.35;transform:rotate(10deg);max-width:none}
+.b1{background:linear-gradient(90deg,#ea580c,#f97316,#f59e0b)}.b2{background:linear-gradient(90deg,#059669,#14b8a6)}.b3{background:linear-gradient(90deg,#7c3aed,#9333ea)}
+.track{width:100%;display:flex;align-items:center;gap:12px;background:#0f172a!important;color:#fff!important;border:1px solid #334155!important;border-radius:18px!important;padding:12px;margin-top:12px;text-align:left}
+html.dark .track{background:#1e293b!important}
+.track i{width:36px;height:36px;border-radius:12px;background:#f9731633;display:flex;align-items:center;justify-content:center;font-style:normal}.track span{flex:1}.track b{display:block;color:#fb923c;font-size:12px}.track small{color:#cbd5e1;font-size:11px}.track em{font-style:normal;font-size:12px;background:#ffffff1a;border-radius:12px;padding:6px 12px}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:20px 0 12px}.sec h3{margin:0;font-size:16px;font-weight:800}.sec span{font-size:12px;color:var(--mute)}
+.dish-card{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:12px;margin-bottom:14px;box-shadow:0 1px 3px #0f172a12;cursor:pointer}
+.thumb{width:96px;height:96px;flex:none;border-radius:18px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}.thumb img{width:100%;height:100%;object-fit:cover}.thumb i{font-style:normal;font-size:40px}
+.thumb em{position:absolute;top:6px;left:6px;background:#0007;color:#fff;font-style:normal;font-size:9px;font-weight:700;border-radius:99px;padding:2px 8px}
+.g1{background:linear-gradient(135deg,#fb923c,#f59e0b)}.g2{background:linear-gradient(135deg,#34d399,#0d9488)}.g3{background:linear-gradient(135deg,#fb7185,#ef4444)}.g4{background:linear-gradient(135deg,#fbbf24,#f97316)}.g5{background:linear-gradient(135deg,#d97706,#57534e)}
+.di{flex:1;min-width:0}.di small{font-size:11px;color:var(--mute);font-weight:600}.di h4{margin:2px 0;font-size:14px;font-weight:700;line-height:1.35}.dp{display:flex;align-items:center;justify-content:space-between;margin-top:8px}.dp>b{font-weight:800}
+.addb{min-height:0;padding:6px 16px;border-radius:12px!important;background:var(--soft)!important;color:var(--brand)!important;border:1px solid #fdba7480!important;font-size:12px;font-weight:800;box-shadow:none!important}
+.qstep{display:inline-flex;align-items:center;gap:8px;background:var(--brand2);border-radius:12px;padding:4px 6px}.qstep button{width:26px;height:26px;min-height:0;padding:0;border:0;border-radius:8px;background:#fff3!important;color:#fff!important;font-weight:800}.qstep b{color:#fff;font-size:12px;min-width:16px;text-align:center}
+.empty{text-align:center;padding:40px 0}.empty i{display:flex;width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:var(--chip);align-items:center;justify-content:center;color:#94a3b8}
+.ptitle{font-size:20px;font-weight:800;margin:16px 0 2px}
+.xgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.xgrid button{height:128px;border:0!important;border-radius:24px!important;padding:14px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;color:#fff!important}.xgrid i{font-style:normal;font-size:30px}.xgrid b{display:block;font-size:14px}.xgrid small{font-size:11px;opacity:.9}.xgrid button:last-child:nth-child(odd){grid-column:span 2}
+.profile{display:flex;gap:16px;align-items:center;background:var(--chip);border-radius:24px;padding:16px;margin:14px 0 18px}.profile h2{margin:0!important;font-size:18px}.profile p{margin:2px 0 0;font-size:12px;color:var(--mute)}
+.lrow{width:100%;display:flex;align-items:center;gap:12px;background:var(--chip)!important;border:0!important;border-radius:16px!important;padding:14px;margin-bottom:8px;text-align:left;font-weight:600;color:var(--fg)}.lrow i{color:var(--brand2);width:20px}.lrow span{flex:1}.lrow em{font-style:normal;font-size:12px;color:var(--mute)}
+body[data-ct="explore"] .backb,body[data-ct="orders"] .backb,body[data-ct="acc"] .backb{display:none}
+.bar{background:var(--bg)!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))!important}
+.bar .tabs button{background:none!important;box-shadow:none!important;color:#94a3b8!important;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;border:0!important}.bar .tabs button .ic{width:21px;height:21px}
+.bar .tabs button.on{color:var(--brand2)!important;background:none!important;box-shadow:none!important;font-weight:700}
+.bar .cartbar{position:absolute;left:16px;right:16px;width:auto;max-width:448px;box-sizing:border-box;margin:0 auto 8px;bottom:100%;display:flex;align-items:center;gap:12px;background:var(--brand)!important;color:#fff!important;border:0!important;border-radius:18px!important;padding:10px 16px;box-shadow:0 14px 28px #ea580c55!important;text-align:left}
+.cartbar>b{background:#fff3;border-radius:12px;padding:5px 11px;font-size:12px}.cartbar span{flex:1;font-weight:800;font-size:14px}.cartbar small{display:block;font-size:11px;font-weight:500;opacity:.9}.cartbar em{font-style:normal;font-weight:700;font-size:14px}
+body.cust main{padding-bottom:170px}
+.sheet{align-items:flex-end!important;padding:40px 0 0!important;background:#0f172a99!important}.sheet#lock{align-items:center!important;padding:16px!important;background:var(--bg)!important}
+.box{max-width:480px!important;border-radius:32px 32px 0 0!important;padding:10px 20px calc(20px + env(safe-area-inset-bottom,0px))!important;background:var(--bg)!important;color:var(--fg);animation:up .3s cubic-bezier(.16,1,.3,1)}
+.box:before{content:"";display:block;width:40px;height:4px;border-radius:9px;background:#cbd5e1;margin:2px auto 10px}
+@keyframes up{from{transform:translateY(100%)}to{transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.box{animation:none}}
+.pick{width:100%;display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line)!important;background:var(--card)!important;border-radius:16px!important;padding:13px;margin-bottom:8px}.pick.sel{border-color:var(--brand2)!important;background:var(--soft)!important}.pick .ic{color:var(--brand2);flex:none}.pick small{display:block;color:var(--mute);font-weight:400}
+.kick{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--brand2)}.box .kick+h2{margin-top:2px}
+.way{position:relative;height:120px;border-radius:24px;border:1px solid var(--line);background:var(--chip);display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:16px}.way i{width:40px;height:40px;border-radius:50%;background:var(--brand2);display:flex;align-items:center;justify-content:center;font-style:normal}.way span{width:110px;height:6px;border-radius:9px;background:#cbd5e1;overflow:hidden}.way u{display:block;height:100%;background:var(--brand2)}.way em{position:absolute;right:10px;bottom:10px;background:var(--ink);color:var(--inkfg);border-radius:99px;padding:4px 12px;font-size:12px;font-style:normal;font-weight:800}
+.tstep{display:flex;gap:12px;margin-bottom:14px}.tstep>i{width:28px;height:28px;flex:none;border-radius:50%;background:var(--chip);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px}.tstep b{display:block;font-size:14px;color:#94a3b8}.tstep small{color:#94a3b8;font-size:11px}.tstep.done>i{background:#10b981;color:#fff}.tstep.done b{color:var(--fg)}.tstep.done small{color:var(--mute)}
+body.auth .card{border-radius:28px!important}
+body button.on,body .chips button.sel.sel{color:#fff!important;background:var(--brand)!important}body .chips button.sel.sel{background:var(--ink)!important;color:var(--inkfg)!important}
+`;
+render();translate();
 render();translate();
 </script>
 </body>
